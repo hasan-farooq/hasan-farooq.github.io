@@ -64,14 +64,23 @@ header { padding: 34px 0 24px; border-bottom: 1px solid var(--line) }
 .research-question { margin: 40px 0 20px; font-size: clamp(36px,5.1vw,55px); font-weight: 400; line-height: 1.07; letter-spacing: -.045em }
 .bio { color: var(--body); max-width: 690px; font-size: 18px }
 .experience {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
   list-style: none;
   margin: 36px 0 26px;
   padding: 0;
 }
 .experience li { border-top: 1px solid var(--line); padding-top: 18px }
+.experience::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: var(--line);
+  opacity: .55;
+}
 .experience span {
   display: flex;
   align-items: center;
@@ -84,7 +93,27 @@ header { padding: 34px 0 24px; border-bottom: 1px solid var(--line) }
 }
 .experience img { object-fit: contain }
 :root[data-theme="dark"] .experience img { background: white; border-radius: 6px; padding: 3px }
-.experience h3 { margin: 13px 0 8px; font-size: 27px }
+/* Trim the transparent margins around the white wordmark. */
+.experience .cbrl { line-height: 1.3 }
+.experience .cbrl::before {
+  content: "";
+  flex: 0 0 84px;
+  height: 34px;
+  background: #102138 url("assets/cbrl.png?v=2") center / 108px auto no-repeat;
+  border-radius: 6px;
+}
+@media (min-width: 801px) and (max-width: 900px) {
+  .experience .cbrl { gap: 6px; font-size: 11px; letter-spacing: .04em }
+  .experience .cbrl::before { flex-basis: 74px; background-size: 94px auto }
+}
+.experience h3 { margin: 13px 0 4px; font-size: clamp(19px, 2.3vw, 24px) }
+.experience small {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--body);
+  font-size: 13px;
+  opacity: .85;
+}
 .experience h3 a {
   color: var(--accent);
   text-decoration: underline;
@@ -96,7 +125,8 @@ header { padding: 34px 0 24px; border-bottom: 1px solid var(--line) }
 .experience p a { font-weight: 650; text-decoration: underline; text-underline-offset: 3px }
 @media (max-width: 800px) {
   .experience { grid-template-columns: 1fr; gap: 20px }
-  .experience h3 { margin: 8px 0 4px }
+  .experience::before { content: none }
+  .experience h3 { margin: 8px 0 4px; font-size: 27px }
 }
 .phd-note { margin-top: 18px; font-size: 14px; color: var(--accent) }
 .phd-note:before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 10px; vertical-align: 2px }
