@@ -96,6 +96,7 @@
 
 (() => {
   const root = document.querySelector('.model-demo');
+  if (!root) return;
   const themes = [...root.querySelectorAll('.experiment-themes button')];
   themes.forEach(button => button.addEventListener('click', () => {
     root.dataset.theme = button.dataset.theme;

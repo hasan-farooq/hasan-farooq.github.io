@@ -6,16 +6,19 @@
   <meta name="description" content="Hasan Farooq studies how vision shapes multimodal reasoning, with work in medical imaging, gaming, and urban AI.">
   <title>hasan 👋</title>
   <script>document.documentElement.dataset.theme='light';try{if(localStorage.getItem('portfolio-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
   <a class="skip" href="#about">Skip to content</a>
   <main>
     <header>
       <button type="button" class="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">☾</span><span class="theme-toggle-label">Dark</span></button>
-      <div class="identity"><h1>Hasan Farooq<span class="name-dot" aria-hidden="true">.</span></h1><div class="contact-line"><a href="mailto:hasan.farooq@lhr.nu.edu.pk">hasan.farooq@lhr.nu.edu.pk</a><button class="copy-email" type="button" aria-label="Copy email address"><span class="clipboard-icon" aria-hidden="true"></span><span class="copy-label">Copy</span></button><span class="copy-status" role="status"></span></div></div>
-
+      <div class="identity">
+        <h1>Hasan Farooq<span class="name-dot" aria-hidden="true">.</span></h1>
+        <div class="contact-line"><a href="mailto:hasan.farooq@lhr.nu.edu.pk">hasan.farooq@lhr.nu.edu.pk</a><button class="copy-email" type="button" aria-label="Copy email address"><span class="clipboard-icon" aria-hidden="true"></span><span class="copy-label">Copy</span></button><span class="copy-status" role="status"></span></div>
+      </div>
     </header>
+    <p class="phd-note">I’m seeking PhD opportunities starting <strong>Fall 2027</strong>.</p>
     <section id="about" aria-label="About">
       <h2 class="research-question">I’m interested in vision<br> and how it shapes <em>multimodal reasoning.</em></h2>
       <p class="bio">What do models see in an image? How much of their answer comes from visual evidence, and how much comes from what they expect to see?</p>
@@ -36,7 +39,9 @@
           <p>I led work on generating puzzle levels for <a target="_blank" rel="noopener noreferrer" href="https://play.google.com/store/apps/details?id=com.gamebrain.hexasort">Hexa Sort</a> and built simulations of how people play.</p>
         </li>
       </ul>
-      <p class="phd-note">I’m seeking PhD opportunities starting <strong>Fall 2027</strong>.</p>
+      <!-- Thought experiments are hidden. To restore them, uncomment the .model-demo
+           block below. Its behavior and styles are still in intro.js and styles.css. -->
+      <!--
       <div class="model-demo" data-mode="grounded" data-stage="0" data-theme="grounded" aria-label="Small interactive thought experiments">
         <div class="experiments-heading"><h2>Thought experiments</h2></div>
         <div class="experiment-themes" role="group" aria-label="Research themes"><button type="button" data-theme="grounded" aria-pressed="true">Model Reasoning</button><button type="button" data-theme="efficiency" aria-pressed="false">Efficient Training</button><button type="button" data-theme="applied" aria-pressed="false">Applied AI</button></div>
@@ -59,8 +64,7 @@
         </div>
         <p class="demo-footnote">These examples use simple rules to illustrate model behavior.</p>
       </div>
-
-
+      -->
     </section>
     <section aria-labelledby="publications">
       <div class="section-heading"><h2 id="publications">Publications</h2></div>
@@ -122,6 +126,6 @@
   <dialog class="figure-viewer" aria-label="Publication figure">
     <button type="button" aria-label="Dismiss enlarged figure" autofocus><img alt=""></button>
   </dialog>
-  <script src="intro.js?v=14" defer></script>
+  <script src="intro.js?v=15" defer></script>
 </body>
 </html>
