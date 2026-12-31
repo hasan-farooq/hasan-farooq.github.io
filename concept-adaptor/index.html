@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept Adapter · WACV 2027</title>
+<meta name="description" content="How query-relevant concepts help ground medical visual question answering. WACV 2027 oral presentation by Hasan Farooq, Murtaza Taj, and Arif Mahmood.">
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="top">
+<section class="intro">
+<a class="tag" href="https://wacv.thecvf.com/virtual/2027/oral/4904">WACV 2027 <span>Oral presentation</span></a>
+<h1>
+  Mitigating Visual <span class="hallucinations">Hallucinations</span>
+  <span class="connector">in</span>
+  <span class="frozen">Frozen</span> Medical VLMs
+  <span class="connector">with</span>
+  <em><span>Query-Relevant</span> Concepts</em>
+</h1>
+<p class="authors">
+  <span>Hasan Farooq<sup>1</sup></span>
+  <span>Murtaza Taj<sup>1</sup></span>
+  <span>Arif Mahmood<sup>2</sup></span>
+</p>
+<p class="affiliations">
+  <span><sup>1</sup> Lahore University of Management Sciences (LUMS)</span>
+  <span><sup>2</sup> Information Technology University (ITU)</span>
+  <span><strong>Pakistan</strong></span>
+</p>
+<div class="links">
+  <a href="https://openaccess.thecvf.com/content/WACV2027/papers/Farooq_Mitigating_Visual_Hallucinations_in_Frozen_Medical_Vision-Language_Models_with_Query-Relevant_WACV_2027_paper.pdf"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4"/></svg>Paper PDF</a>
+  <a href="https://github.com/CVLABLUMS/concept-adaptor"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16"/></svg>Code</a>
+  <a href="https://huggingface.co/datasets/hasan-farooq/conceptmed-vqa"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6 M4 12a8 3 0 0 0 16 0"/></svg>Dataset</a>
+  <a href="https://wacv.thecvf.com/virtual/2027/poster/2340"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3z M8 21l4-4 4 4 M7 8h10 M7 12h5"/></svg>Poster</a>
+  <a href="https://youtu.be/ul2xIkCX8cM"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Video</a>
+</div>
+</section>
+<section class="demo" aria-label="Interactive concept illustration">
+<div class="query">
+<div class="tag">Interactive illustration</div>
+<h2>Where is the abnormality in the image?</h2>
+</div>
+<div class="scan">
+<svg viewBox="0 0 400 330" role="img" aria-label="Illustrated chest X-ray showing an opacity in the upper part of the patient’s right lung">
+<defs>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#a5ccff" opacity=".12"/></pattern>
+<radialGradient id="tissue"><stop stop-color="#acbfd3"/><stop offset="1" stop-color="#405777"/></radialGradient>
+<path id="lung" d="M160 49C131 43 104 99 87 138Q66 193 74 261Q103 241 134 250Q177 262 183 185L181 108Q181 56 160 49Z"/>
+<path id="rib" d="M194 0 Q124 -15 86 28 T154 65"/>
+<g id="ribs" fill="none" stroke="#daeafa" stroke-width="7" stroke-linecap="round" opacity=".29">
+<use href="#rib" y="66"/><use href="#rib" y="88"/><use href="#rib" y="110"/><use href="#rib" y="132"/><use href="#rib" y="154"/><use href="#rib" y="176"/><use href="#rib" y="198"/>
+<path d="M190 80Q151 82 98 49" stroke-width="11"/></g>
+<path id="heart" d="M186 154 Q204 124 228 145 Q248 161 258 201 Q280 242 241 248 Q195 259 174 231 Q158 201 186 154Z"/>
+</defs>
+<rect width="400" height="330" fill="url(#grid)"/>
+<path d="M165 12L157 30Q62 45 53 85L49 304H351L347 85Q338 45 243 30L235 12" fill="url(#tissue)" opacity=".72"/>
+<path d="M200 22V300" stroke="#c1d2ea" stroke-width="27" opacity=".26" stroke-dasharray="10 3"/>
+<g fill="#142943"><use href="#lung"/><use href="#lung" transform="translate(400) scale(-1 1)"/></g>
+<path d="M200 25V119L161 155M200 119L240 155" stroke="#142943" stroke-width="10" opacity=".7" fill="none"/>
+<use href="#heart" fill="#99adc6"/>
+<use href="#ribs"/><use href="#ribs" transform="translate(400) scale(-1 1)"/>
+<defs>
+  <clipPath id="right-lung"><use href="#lung"/></clipPath>
+  <pattern id="stripes" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+    <path d="M0 0V7" stroke="#b7c5ff" stroke-width="3"/>
+  </pattern>
+  <path id="spot" d="M121 113Q124 102 136 103T152 114Q160 123 150 132T127 134Q114 129 121 113Z"/>
+  <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<use href="#spot" fill="white" filter="url(#soft)"/>
+<g font-family="monospace" font-size="16" fill="#eef6ff" text-anchor="middle">
+  <text x="37" y="51">R</text><text x="363" y="51">L</text>
+</g>
+<g data-layer="anatomy">
+  <use href="#lung" fill="#4deed0" fill-opacity=".2" stroke="#63f6db" stroke-width="2"/>
+</g>
+<g data-layer="location">
+  <g clip-path="url(#right-lung)">
+    <rect x="80" y="48" width="106" height="97" fill="url(#stripes)" opacity=".65"/>
+    <path d="M80 145H186" stroke="#c4cfff" stroke-width="3" stroke-dasharray="5 3"/>
+  </g>
+</g>
+<g data-layer="finding">
+  <use href="#spot" stroke="#ffcd81" stroke-width="2" fill="#ffab50" fill-opacity=".8"/>
+  <circle cx="137" cy="119" r="24" stroke="#ffe4b1" fill="none" stroke-dasharray="3 3"/>
+</g>
+<path stroke="#9ab6d0" fill="none" d="M12 34V12H34M366 12H388V34M12 296V318H34M366 318H388V296"/>
+</svg></div>
+<div class="choices">
+<div class="controls"><span>Inspect a concept</span><button data-view="all" aria-pressed="true">Show all</button></div>
+<div class="options">
+  <button data-view="finding" aria-pressed="false"><span>Finding</span>Lung opacity</button>
+  <button data-view="anatomy" aria-pressed="false"><span>Anatomy</span>Right lung</button>
+  <button data-view="location" aria-pressed="false"><span>Location</span>Upper</button>
+</div>
+<p id="explanation" aria-live="polite">The finding tells us what to look for. The anatomy and location narrow down where it appears.</p>
+<div class="answer"><div class="tag">Example answer</div>
+The <b data-word="finding">opacity</b> is in the <b data-word="location">upper</b> part of the <b data-word="anatomy">right lung</b>.</div>
+<small>Illustrative overlays and answer. No model runs here.</small>
+</div>
+</section>
+<section id="method" class="row"><h2>How it works</h2><div>
+<p>A medical vision-language model can give a plausible answer even when the image offers little support. Concept Adapter learns to identify the visual evidence each question calls for while the base model stays frozen.</p>
+<p>Four learned queries attend to the image and prompt. Each can predict a concept, such as an organ or a finding, and a mask when the concept has a location. The adapter weights these representations by relevance and uses them to guide each token of the answer.</p>
+<a href="https://github.com/CVLABLUMS/concept-adaptor/blob/main/common/README.md">Follow the paper in code ↗</a> &nbsp; <a href="https://openaccess.thecvf.com/content/WACV2027/supplemental/Farooq_Mitigating_Visual_Hallucinations_WACV_2027_supplemental.pdf">Supplement ↗</a></div></section>
+<section id="data" class="row"><h2>ConceptMed-VQA</h2><div>
+<p>Start with a localization dataset. Select concepts from its annotations, keep the available masks or boxes, and derive the answers from those labels. An LLM only phrases the questions. It does no medical reasoning and supplies no answers.</p>
+<p>Our release shows one application of this pipeline across 31,247 images and 112,373 question–answer pairs.</p>
+<a href="https://huggingface.co/datasets/hasan-farooq/conceptmed-vqa">Explore the dataset ↗</a> &nbsp; <a href="https://github.com/CVLABLUMS/concept-adaptor/blob/main/01_conceptmed_vqa_eda.ipynb">Open the notebook ↗</a></div></section>
+<section id="citation" class="row"><div><h2>Citation</h2><a href="https://openaccess.thecvf.com/content/WACV2027/html/Farooq_Mitigating_Visual_Hallucinations_in_Frozen_Medical_Vision-Language_Models_with_Query-Relevant_WACV_2027_paper.html">CVF proceedings ↗</a></div><div>
+<button id="copy">Copy BibTeX</button>
+<pre id="bib">@inproceedings{Farooq_2027_WACV,
+  author    = {Farooq, Hasan and Taj, Murtaza and Mahmood, Arif},
+  title     = {Mitigating Visual Hallucinations in Frozen Medical Vision-Language Models with Query-Relevant Concepts},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year      = {2027},
+  pages     = {10170--10179}
+}</pre></div></section>
+</main>
+<footer>Concept Adapter · WACV 2027 <span>For research use only. No clinical validation.</span></footer>
+<script src="page.js"></script>
+</body></html>

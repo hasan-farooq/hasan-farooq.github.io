@@ -1,0 +1,176 @@
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader-italic.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("fonts/dm-sans.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+:root {
+  --ink: #102138;
+  --teal: #006d63;
+  --display: "Newsreader", Georgia, serif;
+  --sans: "DM Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body {
+  margin: auto;
+  width: min(1100px, 91%);
+  background: #fbfbf8;
+  color: var(--ink);
+  font: 17px/1.65 var(--sans);
+}
+a { color: var(--teal); text-underline-offset: 4px; font-weight: 600 }
+a:hover { color: #144db3 }
+:focus-visible { outline: 3px solid #398dff; outline-offset: 4px }
+footer, .links, .authors, .affiliations {
+  display: flex;
+  align-items: center;
+}
+footer { justify-content: space-between; padding: 20px 0; font-size: 15px }
+.links a, .tag { text-decoration: none; color: inherit }
+.intro { text-align: center; padding: 52px 0 48px }
+.tag {
+  font: 750 12px/1.4 var(--sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+.intro .tag { display: inline-flex; align-items: center; gap: 12px; font-size: clamp(12px, 3.25vw, 14px) }
+.intro .tag span { display: inline-flex; align-items: center; gap: 12px }
+.intro .tag span::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+h1, h2 {
+  font-family: var(--display);
+  font-weight: 510;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(34px, 4.45vw, 54px);
+  margin: 23px auto 20px;
+}
+h1 em span { white-space: nowrap }
+h1 em { font-style: normal; color: var(--teal) }
+h1 .connector {
+  display: block;
+  margin: 0 auto .24em;
+  color: #526175;
+  font: 450 clamp(17px, 2vw, 23px)/1.1 var(--display);
+  letter-spacing: 0;
+}
+h1 .hallucinations { color: #aa423d }
+h1 .frozen { color: #3566a2 }
+.authors, .links, .affiliations { justify-content: center; flex-wrap: wrap }
+.authors {
+  font-weight: 650;
+  font-size: 22px;
+  letter-spacing: -.025em;
+  margin: 0 0 7px;
+  gap: 4px 32px;
+}
+.intro sup { color: var(--teal); font-size: .68em; line-height: 0; font-weight: 700 }
+.authors sup { margin-left: 3px }
+.affiliations { gap: 1px 22px; color: #485b69; font-size: 16px; margin: 0 0 26px }
+.affiliations span:last-child { flex-basis: 100% }
+.links { gap: 10px }
+.links a, button {
+  border-radius: 8px;
+  border: 1px solid #c6d0d3;
+  font: 650 15px/1.35 var(--sans);
+  padding: 11px 18px;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+}
+.links a { display: inline-flex; gap: 8px; align-items: center; background: white }
+.links svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.links a:first-child, #copy { background: var(--ink); color: white; border-color: transparent }
+.links a:hover, button:hover, .links a:first-child:hover, #copy:hover {
+  background: var(--teal);
+  color: white;
+  border-color: transparent;
+}
+
+.demo,.row{display:grid;align-items:center}
+.demo{background:#102138;border-radius:18px;color:white;grid-template-columns:45% 55%;padding:34px}
+.scan svg{display:block;width:100%;max-width:420px;margin:auto}
+.scan{grid-row:1/3}
+.query,.choices{padding:0 4%}
+.query{align-self:end}
+.choices{align-self:start}
+.demo .tag{color:#65e3cb}
+h2{font-size:clamp(31px,3vw,40px);margin:0 0 20px}
+.query h2{margin:10px 0 18px}
+.controls{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
+.controls button{padding:5px 10px;font-size:13px;border-radius:20px;border-color:#657790}
+.controls button[aria-pressed=true]{background:#e2edff;color:#102138}
+[data-view=finding],[data-word=finding]{--accent:#ffcd81}
+[data-view=anatomy],[data-word=anatomy]{--accent:#63f6db}
+[data-view=location],[data-word=location]{--accent:#bdcaff}
+.options{display:grid;grid-template-columns:1.2fr 1fr .9fr;gap:7px}
+.options button{border-color:#51637c;padding:11px 5px;color:var(--accent);font-size:clamp(13px,1.25vw,16px)}
+.options button span{display:block;color:#e1e9f4;font-size:12px;font-weight:400;margin-bottom:4px}
+.options button:hover,.options button[aria-pressed=true]{border-color:var(--accent);background:#243b59}
+[data-layer].inactive{opacity:0}
+[data-word]{color:var(--accent);font-weight:600}
+[data-word].inactive{color:#d2dce9;font-weight:400}
+#explanation{font-size:15px;line-height:1.5;color:#dae5f1;margin:13px 0;min-height:4.5em}
+.answer{border-top:1px solid #465872;padding:15px 0 8px;font-size:20px;line-height:1.45}
+.answer .tag{font-size:11px;margin-bottom:6px;color:#d2dce9}
+small{color:#b7c7d6;font-size:13px}
+.row{grid-template-columns:35% minmax(0,1fr);padding:56px 0;align-items:start;border-bottom:1px solid #cbd1d6}
+.row p { margin: 0 0 18px; max-width: 66ch; color: #33465a; font-size: clamp(17px, 1.55vw, 19px); text-wrap: pretty }
+.row a { display: inline-block; font-size: 16px }
+.row h2 { padding-top: .08em }
+#citation pre { margin: 16px 0 0; background: #edf2f0; color: #233e4a }
+pre{background:#eeefec;white-space:pre-wrap;padding:22px;font:14px/1.6 ui-monospace,monospace;border-radius:8px;overflow-wrap:anywhere}
+footer{color:#536175;font-size:14px}
+@media(max-width:820px){
+.demo,.row{grid-template-columns:100%}
+.demo{padding:20px}
+.scan svg{max-width:320px}
+.row{padding:32px 0}
+.scan{grid-row:auto}.choices{padding:12px 0 0}.query{padding:0}
+#copy{margin-top:15px}
+}
+@media(max-width:760px){
+h1 { font-size: clamp(21px, 6.15vw, 41px); line-height: 1.1 }
+.links { gap: 8px }
+}
+@media(max-width:620px){
+.intro{padding:30px 0}
+.authors{gap:4px 2.5vw;font-size:clamp(14px,3.97vw,18px);margin-bottom:10px}
+.affiliations{text-wrap:balance;font-size:14px;line-height:1.45}
+.links a{padding:9px 11px;font-size:14px;gap:6px}
+.links svg{width:16px;height:16px}
+footer{display:block}
+footer span{display:block}
+.tag{font-size:11px}
+.options button{font-size:13px;padding:9px 2px}.demo{padding:16px}
+}
