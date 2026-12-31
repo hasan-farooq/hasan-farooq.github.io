@@ -105,12 +105,12 @@ The <b data-word="finding">opacity</b> is in the <b data-word="location">upper</
 <section id="method" class="row"><h2>How it works</h2><div>
 <p>A medical vision-language model can give a plausible answer even when the image offers little support. Concept Adapter learns to identify the visual evidence each question calls for while the base model stays frozen.</p>
 <p>Four learned queries attend to the image and prompt. Each can predict a concept, such as an organ or a finding, and a mask when the concept has a location. The adapter weights these representations by relevance and uses them to guide each token of the answer.</p>
-<a href="https://github.com/CVLABLUMS/concept-adaptor/blob/main/common/README.md">Follow the paper in code ↗</a> &nbsp; <a href="https://openaccess.thecvf.com/content/WACV2027/supplemental/Farooq_Mitigating_Visual_Hallucinations_WACV_2027_supplemental.pdf">Supplement ↗</a></div></section>
+<a href="https://github.com/CVLABLUMS/concept-adaptor/blob/main/common/README.md">Follow the paper in code</a> &nbsp; <a href="https://openaccess.thecvf.com/content/WACV2027/supplemental/Farooq_Mitigating_Visual_Hallucinations_WACV_2027_supplemental.pdf">Supplement</a></div></section>
 <section id="data" class="row"><h2>ConceptMed-VQA</h2><div>
 <p>Start with a localization dataset. Select concepts from its annotations, keep the available masks or boxes, and derive the answers from those labels. An LLM only phrases the questions. It does no medical reasoning and supplies no answers.</p>
 <p>Our release shows one application of this pipeline across 31,247 images and 112,373 question–answer pairs.</p>
-<a href="https://huggingface.co/datasets/hasan-farooq/conceptmed-vqa">Explore the dataset ↗</a> &nbsp; <a href="https://github.com/CVLABLUMS/concept-adaptor/blob/main/01_conceptmed_vqa_eda.ipynb">Open the notebook ↗</a></div></section>
-<section id="citation" class="row"><div><h2>Citation</h2><a href="https://openaccess.thecvf.com/content/WACV2027/html/Farooq_Mitigating_Visual_Hallucinations_in_Frozen_Medical_Vision-Language_Models_with_Query-Relevant_WACV_2027_paper.html">CVF proceedings ↗</a></div><div>
+<a href="https://huggingface.co/datasets/hasan-farooq/conceptmed-vqa">Explore the dataset</a> &nbsp; <a href="https://github.com/CVLABLUMS/concept-adaptor/blob/main/01_conceptmed_vqa_eda.ipynb">Open the notebook</a></div></section>
+<section id="citation" class="row"><div><h2>Citation</h2><a href="https://openaccess.thecvf.com/content/WACV2027/html/Farooq_Mitigating_Visual_Hallucinations_in_Frozen_Medical_Vision-Language_Models_with_Query-Relevant_WACV_2027_paper.html">CVF proceedings</a></div><div>
 <button id="copy">Copy BibTeX</button>
 <pre id="bib">@inproceedings{Farooq_2027_WACV,
   author    = {Farooq, Hasan and Taj, Murtaza and Mahmood, Arif},
