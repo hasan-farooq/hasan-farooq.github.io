@@ -151,3 +151,18 @@
   });
   sync();
 })();
+
+(() => {
+  const viewer = document.querySelector('.figure-viewer');
+  if (!viewer?.showModal) return;
+  const image = viewer.querySelector('img');
+  document.querySelectorAll('.thumbnail').forEach(button => {
+    button.addEventListener('click', () => {
+      const thumbnail = button.querySelector('img');
+      image.alt = thumbnail.alt;
+      image.src = thumbnail.src;
+      viewer.showModal();
+    });
+  });
+  viewer.addEventListener('click', () => viewer.close());
+})();
