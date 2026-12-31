@@ -198,6 +198,22 @@ header { padding: 34px 0 24px; border-bottom: 1px solid var(--line) }
 }
 .authors { font-size: 14px; margin: 9px 0 12px }
 .authors strong { color: var(--ink) }
+.collaboration {
+  display: flex;
+  width: fit-content;
+  padding: 7px 12px;
+  background: var(--soft);
+  border-radius: 8px;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.collaboration img { flex: none; width: 30px; height: 30px; object-fit: contain }
+:root[data-theme="dark"] .collaboration img { background: white; padding: 2px; border-radius: 5px }
+.collaboration a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px }
+.collaboration a:is(:hover, :focus-visible) { text-decoration-thickness: 2px }
 .meta { flex-wrap: wrap; font-size: 14px; font-weight: 700; margin-bottom: 12px }
 .distinction { color: var(--amber); font-size: 12px; padding: 2px 10px; background: color-mix(in srgb, currentColor 10%, transparent); border-radius: 20px }
 .publication-actions { flex-wrap: wrap; gap: 8px; margin-top: 18px }
