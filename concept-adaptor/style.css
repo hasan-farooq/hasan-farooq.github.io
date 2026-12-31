@@ -110,8 +110,8 @@ h1 .frozen { color: #3566a2 }
   stroke-linecap: round;
   fill: none;
 }
-.links a:first-child, #copy { background: var(--ink); color: white; border-color: transparent }
-.links a:hover, button:hover, .links a:first-child:hover, #copy:hover {
+#copy { background: var(--ink); color: white; border-color: transparent }
+.links a:hover, button:hover, #copy:hover {
   background: var(--teal);
   color: white;
   border-color: transparent;
