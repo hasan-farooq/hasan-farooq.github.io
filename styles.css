@@ -41,14 +41,7 @@
   --amber: #ffb979;
 }
 * { box-sizing: border-box }
-body { isolation: isolate; margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "DM Sans", sans-serif }
-.margin-particles {
-  position: fixed;
-  top: 0;
-  height: 100%;
-  pointer-events: none;
-  z-index: -1;
-}
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "DM Sans", sans-serif }
 main { width: min(940px, 89%); margin: 0 auto 70px }
 h1,h2,h3,p { margin: 0 }
 h1,h2,h3 { font: 450 34px/1.15 var(--display); letter-spacing: -.035em }
