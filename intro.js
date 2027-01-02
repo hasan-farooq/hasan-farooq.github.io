@@ -186,6 +186,148 @@
 })();
 
 (() => {
+  const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999';
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const points = [];
+  const lifetime = 310;
+  const inkLifetime = 450;
+  let distance = 0;
+  let frame = 0;
+
+  function clear() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    points.length = 0;
+    distance = 0;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function resize() {
+    clear();
+    const scale = Math.min(devicePixelRatio, 2);
+    canvas.width = canvas.clientWidth * scale;
+    canvas.height = canvas.clientHeight * scale;
+    ctx.scale(scale, scale);
+    ctx.lineCap = 'round';
+  }
+
+  // A single wisp curls around the stroke as the ink disperses.
+  function drawInk(now) {
+    let x, y, lastX, lastY;
+    for (const point of points) {
+      const age = (now - point.time) / inkLifetime;
+      const curl = point.phase + age * 4;
+      const spread = point.width * age * age;
+      const dx = spread * Math.sin(curl);
+      const dy = spread * Math.cos(curl);
+      const px = point.x - point.ty * dx + point.tx * dy;
+      const py = point.y + point.tx * dx + point.ty * dy;
+      if (x === undefined || point.start) {
+        x = lastX = px;
+        y = lastY = py;
+        continue;
+      }
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      x = (lastX + px) / 2;
+      y = (lastY + py) / 2;
+      const fade = Math.sin(Math.PI * age) * (1 - age);
+      ctx.quadraticCurveTo(lastX, lastY, x, y);
+      lastX = px;
+      lastY = py;
+      ctx.lineWidth = 2 + point.width * age * .75;
+      ctx.globalAlpha = .085 * fade;
+      ctx.stroke();
+      ctx.lineWidth *= .38;
+      ctx.globalAlpha = .14 * fade;
+      ctx.stroke();
+    }
+  }
+
+  function draw() {
+    const now = performance.now();
+    while (points.length && now - points[0].time >= inkLifetime) points.shift();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = document.documentElement.dataset.theme === 'dark' ? '#86ddcd' : '#006d63';
+    drawInk(now);
+    const first = points.findIndex(point => now - point.time < lifetime);
+    if (first >= 0) {
+      let x = points[first].x, y = points[first].y;
+      for (let i = first + 1; i < points.length; i++) {
+        const point = points[i];
+        if (point.start) {
+          x = point.x;
+          y = point.y;
+          continue;
+        }
+        const next = points[i + 1] || point;
+        const strength = 1 - (now - point.time) / lifetime;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        x = (point.x + next.x) / 2;
+        y = (point.y + next.y) / 2;
+        ctx.quadraticCurveTo(point.x, point.y, x, y);
+        ctx.lineWidth = 4.5 * strength;
+        ctx.globalAlpha = 0.85 * strength;
+        ctx.stroke();
+      }
+    }
+    frame = points.length ? requestAnimationFrame(draw) : 0;
+  }
+
+  function move(event) {
+    if (event.pointerType !== 'mouse') return;
+    // Both arrow SVGs place the rear notch 10px right and 12px below the hotspot.
+    const x = event.clientX + 10, y = event.clientY + 12, time = performance.now();
+    const prev = points.at(-1);
+    if (!prev || time - prev.time > 120) {
+      points.push({ x, y, time, start: true, width: 0, tx: 0, ty: 0, phase: 0 });
+    } else {
+      const dx = x - prev.x, dy = y - prev.y;
+      const length = Math.hypot(dx, dy);
+      if (!length) return;
+      const speed = length / Math.max(1, time - prev.time);
+      const width = 8 + Math.min(16, speed * 7);
+      const steps = Math.min(48, Math.ceil(length / 6));
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        distance += length / steps;
+        points.push({
+          x: prev.x + dx * t, y: prev.y + dy * t,
+          time: prev.time + (time - prev.time) * t,
+          tx: dx / length, ty: dy / length, width, phase: distance / 24
+        });
+      }
+    }
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  function configure() {
+    if (enabled.matches) {
+      document.body.append(canvas);
+      resize();
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', move);
+    } else {
+      clear();
+      canvas.remove();
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', move);
+    }
+  }
+
+  window.addEventListener('blur', clear);
+  document.documentElement.addEventListener('pointerleave', clear);
+  enabled.addEventListener('change', configure);
+  configure();
+})();
+
+(() => {
   const bar = document.querySelector('#progress');
   if (!bar) return;
   function updateProgress(){
