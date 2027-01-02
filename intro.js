@@ -186,81 +186,171 @@
 })();
 
 (() => {
-  const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
-  const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999';
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  const points = [];
-  const lifetime = 310;
-  let frame = 0;
-
-  function clear() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    points.length = 0;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const main = document.querySelector('main');
+  const enabled = matchMedia('(min-width: 641px) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  function createLayer(edge) {
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.className = 'margin-particles';
+    canvas.style[edge] = '0';
+    return { canvas, ctx: canvas.getContext('2d') };
   }
+  const sides = ['left', 'right'].map(createLayer);
+  if (!main || sides.some(side => !side.ctx)) return;
 
-  function resize() {
-    clear();
-    const scale = Math.min(devicePixelRatio, 2);
-    canvas.width = canvas.clientWidth * scale;
-    canvas.height = canvas.clientHeight * scale;
-    ctx.scale(scale, scale);
-    ctx.lineCap = 'round';
-  }
+  let frame, width, height, cols, rows, cell;
+  let last = 0;
 
-  function draw() {
+  function stir(event) {
+    if (event.pointerType !== 'mouse') return;
     const now = performance.now();
-    while (points.length && now - points[0].time >= lifetime) points.shift();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = document.documentElement.dataset.theme === 'dark' ? '#86ddcd' : '#006d63';
-    if (points.length > 1) {
-      let x = points[0].x, y = points[0].y;
-      for (let i = 1; i < points.length; i++) {
-        const point = points[i];
-        const next = points[i + 1] || point;
-        const strength = 1 - (now - point.time) / lifetime;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        x = (point.x + next.x) / 2;
-        y = (point.y + next.y) / 2;
-        ctx.quadraticCurveTo(point.x, point.y, x, y);
-        ctx.lineWidth = 4.5 * strength;
-        ctx.globalAlpha = 0.85 * strength;
-        ctx.stroke();
+    for (const side of sides) {
+      if (!side.canvas.isConnected) continue;
+      const x = event.clientX - side.left;
+      const y = event.clientY;
+      const prev = side.pointer;
+      side.pointer = x >= 0 && x <= width ? { x, y, now } : null;
+      if (!side.pointer || !prev || now - prev.now > 160) continue;
+      const dx = (x - prev.x) / cell, dy = (y - prev.y) / cell;
+      const length = Math.hypot(dx, dy);
+      if (!length) continue;
+      const steps = Math.min(24, Math.ceil(length / 3));
+      const strength = Math.min(1, 10 / length) / steps;
+      for (let i = 1; i <= steps; i++) {
+        const px = prev.x / cell + dx * i / steps;
+        const py = prev.y / cell + dy * i / steps;
+        const radius = Math.min(6, cols * .18);
+        splat(side, px, py, radius, dx * strength, dy * strength, length * strength * .065);
       }
     }
-    frame = points.length ? requestAnimationFrame(draw) : 0;
   }
 
-  function move(event) {
-    if (event.pointerType !== 'mouse') return;
-    // Both arrow SVGs place the rear notch 10px right and 12px below the hotspot.
-    points.push({ x: event.clientX + 10, y: event.clientY + 12, time: performance.now() });
-    if (!frame) frame = requestAnimationFrame(draw);
+  function splat(side, x, y, radius, dx, dy, dye) {
+    const { width: cols, height: rows } = side.pixels;
+    const reach = Math.ceil(radius * 2);
+    for (let j = Math.max(1, Math.floor(y) - reach); j <= Math.min(rows - 2, y + reach); j++) {
+      for (let i = Math.max(1, Math.floor(x) - reach); i <= Math.min(cols - 2, x + reach); i++) {
+        const k = j * cols + i;
+        const weight = Math.exp(-((x - i) ** 2 + (y - j) ** 2) / (radius * radius));
+        const curl = dye * 5 * Math.sin(y * .25 + x * .18) / radius;
+        side.u[k] += (dx - (j - y) * curl) * weight;
+        side.v[k] += (dy + (i - x) * curl) * weight;
+        side.dye[k] = Math.min(2, side.dye[k] + dye * weight);
+      }
+    }
+  }
+
+  function sample(field, k, x, y) {
+    return (1 - y) * ((1 - x) * field[k] + x * field[k + 1])
+      + y * ((1 - x) * field[k + cols] + x * field[k + cols + 1]);
+  }
+
+  function simulate(side, time, index, dark) {
+    const { u, v, dye, pressure, divergence, pixels } = side;
+    const { width: cols, height: rows } = pixels;
+    const [red, green, blue] = dark ? [134, 221, 205] : [0, 109, 99]; // Theme accent
+    // Stagger the idle currents so each margin keeps a few wisps in motion.
+    const phase = time + index * 13;
+    for (let n = 0; n < 5; n++) {
+      const angle = phase * .52 + n * 2.4;
+      const orbit = Math.min(cols * .22, rows * .075);
+      const x = cols * .45 + orbit * Math.sin(angle);
+      const y = rows * (n + .5) / 5 + orbit * Math.cos(angle);
+      const ink = (.017 + .006 * Math.sin(phase * .8 + n * 3)) * (cols < 32 ? 2 : 1);
+      splat(side, x, y, Math.min(cols * .38, 16), .12 * Math.cos(angle), -.12 * Math.sin(angle), ink);
+    }
+
+    // Remove divergence so displaced fluid curls around the stroke.
+    for (let j = 1; j < rows - 1; j++) {
+      for (let k = j * cols + 1; k < (j + 1) * cols - 1; k++) {
+        divergence[k] = (u[k+1] - u[k-1] + v[k+cols] - v[k-cols]) * .5;
+        pressure[k] *= .7;
+      }
+    }
+    for (let pass = 0; pass < 10; pass++) {
+      for (let j = 1; j < rows - 1; j++) {
+        for (let k = j * cols + 1; k < (j + 1) * cols - 1; k++) {
+          pressure[k] = (pressure[k-1] + pressure[k+1] + pressure[k-cols] + pressure[k+cols] - divergence[k]) * .25;
+        }
+      }
+    }
+    for (let j = 1; j < rows - 1; j++) {
+      for (let k = j * cols + 1; k < (j + 1) * cols - 1; k++) {
+        u[k] -= (pressure[k+1] - pressure[k-1]) * .5;
+        v[k] -= (pressure[k+cols] - pressure[k-cols]) * .5;
+      }
+    }
+
+    // Trace each cell back through the flow to transport momentum and color.
+    const data = pixels.data;
+    for (let j = 1; j < rows - 1; j++) {
+      for (let i = 1; i < cols - 1; i++) {
+        const k = j * cols + i;
+        const x = Math.max(0, Math.min(cols - 1.001, i - u[k]));
+        const y = Math.max(0, Math.min(rows - 1.001, j - v[k]));
+        const src = Math.floor(y) * cols + Math.floor(x);
+        const fx = x % 1, fy = y % 1;
+        side.nextU[k] = sample(u, src, fx, fy) * .965;
+        side.nextV[k] = sample(v, src, fx, fy) * .965;
+        const ink = side.nextDye[k] = sample(dye, src, fx, fy) * .966;
+        const edge = Math.min(1, (index ? i : cols - 1 - i) / (cols * .28));
+        data[4*k] = red;
+        data[4*k+1] = green;
+        data[4*k+2] = blue;
+        data[4*k+3] = edge * 74 * ink / (.55 + ink);
+      }
+    }
+    side.u = side.nextU; side.nextU = u;
+    side.v = side.nextV; side.nextV = v;
+    side.dye = side.nextDye; side.nextDye = dye;
+    side.ctx.putImageData(pixels, 0, 0);
+  }
+
+  function initialize(side, cssWidth, cols, rows) {
+    const { canvas, ctx } = side;
+    canvas.style.width = cssWidth;
+    canvas.width = cols;
+    canvas.height = rows;
+    side.pixels = ctx.createImageData(cols, rows);
+    for (const key of ['u','v','dye','nextU','nextV','nextDye','pressure','divergence']) {
+      side[key] = new Float32Array(cols * rows);
+    }
+  }
+
+  function draw(now) {
+    frame = requestAnimationFrame(draw);
+    if (now - last < 32) return;
+    last = now;
+    const dark = document.documentElement.dataset.theme === 'dark';
+    sides.forEach((side, index) => simulate(side, now / 1000, index, dark));
   }
 
   function configure() {
-    if (enabled.matches) {
+    cancelAnimationFrame(frame);
+    // Keep the inner quarter of each margin clear of fluid.
+    width = Math.floor(main.getBoundingClientRect().left * 3 / 4);
+    height = window.innerHeight;
+    cell = Math.max(2, width / 110, height / 400);
+    cols = Math.ceil(width / cell);
+    rows = Math.ceil(height / cell);
+    const active = enabled.matches && cols >= 8 && rows >= 8 && !document.hidden;
+    for (const side of sides) {
+      const { canvas, ctx } = side;
+      side.pointer = null;
+      if (!active) {
+        canvas.remove();
+        continue;
+      }
+      initialize(side, width + 'px', cols, rows);
       document.body.append(canvas);
-      resize();
-      window.addEventListener('resize', resize);
-      window.addEventListener('pointermove', move);
-    } else {
-      clear();
-      canvas.remove();
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', move);
+      side.left = canvas.getBoundingClientRect().left;
     }
+    if (active) frame = requestAnimationFrame(draw);
   }
-
-  window.addEventListener('blur', clear);
-  document.documentElement.addEventListener('pointerleave', clear);
+  window.addEventListener('pointermove', stir, { passive: true });
   enabled.addEventListener('change', configure);
+  document.addEventListener('visibilitychange', configure);
+  window.addEventListener('resize', configure);
   configure();
 })();
 
