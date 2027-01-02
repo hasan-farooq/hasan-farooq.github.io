@@ -275,3 +275,16 @@
   new ResizeObserver(updateProgress).observe(document.body);
   updateProgress();
 })();
+
+(() => {
+  const demo = document.querySelector('#gradcam');
+  if (!demo) return;
+  const slider = demo.querySelector('input');
+  function updateComparison() {
+    const original = slider.valueAsNumber;
+    demo.style.setProperty('--split', original + '%');
+    slider.setAttribute('aria-valuetext', original + '% original, ' + (100 - original) + '% Grad-CAM');
+  }
+  slider.addEventListener('input', updateComparison);
+  updateComparison();
+})();

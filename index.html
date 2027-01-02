@@ -6,7 +6,7 @@
   <meta name="description" content="Hasan Farooq studies how vision shapes multimodal reasoning, with work in medical imaging, gaming, and urban AI.">
   <title>hasan 👋</title>
   <script>document.documentElement.dataset.theme='light';try{if(localStorage.getItem('portfolio-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-  <link rel="stylesheet" href="styles.css?v=42">
+  <link rel="stylesheet" href="styles.css?v=48">
 </head>
 <body>
   <div id="progress" aria-hidden="true"></div>
@@ -115,7 +115,19 @@
         </div>
       </article>
       <article class="publication">
-        <button type="button" class="thumbnail pathology" aria-haspopup="dialog" aria-label="View the mitosis detection Grad-CAM figure"><img src="assets/mitosis.jpg" alt="Histopathology region beside the model’s Grad-CAM prediction and focus heatmap" width="180" height="145" loading="lazy"></button>
+        <div id="gradcam">
+          <div class="comparison-image">
+            <span class="comparison-label" aria-hidden="true">Original</span>
+            <span class="comparison-label" aria-hidden="true">Grad-CAM</span>
+            <span class="divider" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M12 12l-4 4 4 4m8-8 4 4-4 4"/></svg>
+            </span>
+            <input id="heatmap" type="range" min="0" max="100" value="50" aria-label="Compare original tissue on the left with Grad-CAM on the right">
+          </div>
+          <button type="button" class="thumbnail pathology" aria-haspopup="dialog" aria-label="Enlarge the original tissue and Grad-CAM figure">
+            <img src="assets/mitosis.jpg" alt="Original tissue beside the precomputed Grad-CAM overlay for mitosis detection" hidden>
+          </button>
+        </div>
         <div class="publication-text">
           <p class="meta"><span class="venue">Digital Health 2024</span></p>
           <p class="collaboration">
@@ -156,6 +168,6 @@
   <dialog class="figure-viewer" aria-label="Publication figure">
     <button type="button" aria-label="Dismiss enlarged figure" autofocus><img alt=""></button>
   </dialog>
-  <script src="intro.js?v=23" defer></script>
+  <script src="intro.js?v=26" defer></script>
 </body>
 </html>

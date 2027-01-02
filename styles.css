@@ -346,11 +346,101 @@ body:has(.figure-viewer[open]) { overflow: hidden }
 #progress{transform:scaleX(0);position:fixed;inset:0 0 auto;height:2px;background:var(--accent);transform-origin:left;z-index:10;pointer-events:none}
 .name-dot{display:inline-block;transform-origin:50% 78%}
 .experience li.current small::after{box-shadow:0 0 0 3px var(--paper),0 0 0 6px color-mix(in srgb,var(--accent) 16%,transparent),0 0 14px var(--accent)}
-.publication:has(h3:hover) .thumbnail{border-color:var(--accent);box-shadow:0 8px 24px #10213820}
+.publication:has(h3:hover) > :is(.thumbnail, #gradcam){border-color:var(--accent);box-shadow:0 8px 24px #10213820}
 @media(prefers-reduced-motion:no-preference){
   .name-dot{animation:breathe 3.2s ease-in-out infinite}
   @keyframes breathe{50%{transform:scale(1.55);color:var(--amber)}}
-  .thumbnail{transition:transform .3s ease,box-shadow .3s ease}
-  .publication:has(h3:hover) .thumbnail{transform:scale(1.12)}
+  .publication > :is(.thumbnail, #gradcam){transition:transform .3s ease,box-shadow .3s ease}
+  .publication:has(h3:hover) > :is(.thumbnail, #gradcam){transform:scale(1.12)}
 }
-@media(max-width:640px){.publication:has(h3:hover) .thumbnail{transform:scale(1.03)}}
+@media(max-width:640px){.publication:has(h3:hover) > :is(.thumbnail, #gradcam){transform:scale(1.03)}}
+
+/* The 780 × 369 figure has matching square panels at opposite ends. */
+#gradcam {
+  --split: 50%;
+  position: relative;
+  align-self: start;
+  justify-self: center;
+  width: min(100%, 391px);
+  padding: 10px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#gradcam:is(:hover,:focus-within) { border-color: var(--accent) }
+.comparison-image {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: url("assets/mitosis.jpg") left center / auto 100% no-repeat;
+}
+.comparison-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  background-position: right center;
+  clip-path: inset(0 0 0 var(--split));
+}
+.comparison-label {
+  position: absolute;
+  top: 5px;
+  left: 4px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: #102138cc;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+}
+.comparison-label + .comparison-label { left: auto; right: 4px }
+.divider {
+  position: absolute;
+  left: var(--split);
+  inset-block: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: white;
+  box-shadow: 0 0 4px #10213880;
+}
+.divider svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 6px #10213866;
+  fill: none;
+  stroke: #006d63;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+#heatmap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#heatmap::-webkit-slider-thumb { appearance: none; width: 1px; height: 32px }
+#heatmap::-moz-range-thumb { width: 1px; height: 32px; border: 0 }
+#gradcam:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px }
+#gradcam .pathology {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 42px;
+  height: 42px;
+  background: transparent;
+  border: 0;
+}
+.pathology img { display: none }
+@media (max-width: 640px) {
+  #gradcam { grid-row: 2 }
+}
