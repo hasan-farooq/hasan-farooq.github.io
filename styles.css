@@ -49,6 +49,10 @@ a,button { color: var(--accent); text-decoration: none }
 a:hover { text-decoration: underline; text-underline-offset: 4px }
 button { font: 550 13px/1.4 "DM Sans", sans-serif; cursor: pointer; background: transparent; border: 1px solid var(--line); border-radius: 7px; padding: 8px 12px }
 button:hover,button[aria-pressed=true] { background: var(--soft) }
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html { cursor: url("assets/pointer.svg?v=6") 3 3, auto }
+  a[href],button { cursor: url("assets/pointer-hover.svg?v=8") 6 5, pointer }
+}
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
 .skip:not(:focus),.copy-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
 header,.identity,.contact-line,.theme-toggle,.demo-bottom,.meta,.publication-actions,.process-track,.generalization-sketch {
@@ -318,3 +322,35 @@ body:has(.figure-viewer[open]) { overflow: hidden }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important }
 }
+
+.underlined { display: inline-block; position: relative }
+.underlined svg {
+  position: absolute;
+  width: 102%;
+  height: .26em;
+  left: -1%;
+  bottom: -.14em;
+  overflow: visible;
+  color: var(--amber);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .underlined path { stroke-dasharray: 1; animation: draw-underline 1s .3s ease-out backwards }
+}
+@keyframes draw-underline { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+#progress{transform:scaleX(0);position:fixed;inset:0 0 auto;height:2px;background:var(--accent);transform-origin:left;z-index:10;pointer-events:none}
+.name-dot{display:inline-block;transform-origin:50% 78%}
+.experience li.current small::after{box-shadow:0 0 0 3px var(--paper),0 0 0 6px color-mix(in srgb,var(--accent) 16%,transparent),0 0 14px var(--accent)}
+.publication:has(h3:hover) .thumbnail{border-color:var(--accent);box-shadow:0 8px 24px #10213820}
+@media(prefers-reduced-motion:no-preference){
+  .name-dot{animation:breathe 3.2s ease-in-out infinite}
+  @keyframes breathe{50%{transform:scale(1.55);color:var(--amber)}}
+  .thumbnail{transition:transform .3s ease,box-shadow .3s ease}
+  .publication:has(h3:hover) .thumbnail{transform:scale(1.12)}
+}
+@media(max-width:640px){.publication:has(h3:hover) .thumbnail{transform:scale(1.03)}}

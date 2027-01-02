@@ -6,9 +6,10 @@
   <meta name="description" content="Hasan Farooq studies how vision shapes multimodal reasoning, with work in medical imaging, gaming, and urban AI.">
   <title>hasan 👋</title>
   <script>document.documentElement.dataset.theme='light';try{if(localStorage.getItem('portfolio-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
+  <div id="progress" aria-hidden="true"></div>
   <a class="skip" href="#about">Skip to content</a>
   <main>
     <header>
@@ -20,16 +21,16 @@
     </header>
     <p class="phd-note">I’m seeking PhD opportunities starting <strong>Fall 2027</strong>.</p>
     <section id="about" aria-label="About">
-      <h2 class="research-question">I’m interested in vision<br> and how it shapes <em>multimodal reasoning.</em></h2>
+      <h2 class="research-question">I’m interested in vision<br> and how it shapes <em>multimodal <span class="underlined">reasoning.<svg aria-hidden="true" viewBox="0 0 230 16" preserveAspectRatio="none"><path pathLength="1" d="M3 12 Q96 -2 226 7 Q200 6 168 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></em></h2>
       <p class="bio">What do models see in an image? How much of their answer comes from visual evidence, and how much comes from what they expect to see?</p>
       <ul class="experience" aria-label="Research and industry experience">
-        <li>
+        <li class="current">
           <small>2026 – Present</small>
           <span><img src="assets/hazen.png" alt="" width="34" height="34">Urban AI</span>
           <h3><a target="_blank" rel="noopener noreferrer" href="https://hazen.ai/">hazen.ai</a></h3>
           <p>I build tools to identify and label traffic events and help vision models run faster on edge devices.</p>
         </li>
-        <li>
+        <li class="current">
           <small>2024 – Present</small>
           <span><img src="assets/cvlab.png?v=2" alt="" width="73" height="34">Multimodal AI</span>
           <h3><a target="_blank" rel="noopener noreferrer" href="https://cvlab.lums.edu.pk/">CVG Lab, LUMS</a></h3>
@@ -155,6 +156,6 @@
   <dialog class="figure-viewer" aria-label="Publication figure">
     <button type="button" aria-label="Dismiss enlarged figure" autofocus><img alt=""></button>
   </dialog>
-  <script src="intro.js?v=15" defer></script>
+  <script src="intro.js?v=23" defer></script>
 </body>
 </html>

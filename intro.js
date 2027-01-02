@@ -144,11 +144,28 @@
     button.querySelector('.theme-toggle-label').textContent = dark ? 'Light' : 'Dark';
     button.querySelector('[aria-hidden]').textContent = dark ? '☀' : '☾';
   }
-  button.addEventListener('click', () => {
+  function toggleTheme() {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('portfolio-theme', next); } catch { /* Theme still works without persistence. */ }
     sync();
+  }
+
+  button.addEventListener('click', () => {
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      toggleTheme();
+      return;
+    }
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const transition = document.startViewTransition(toggleTheme);
+    transition.ready.then(() => {
+      document.documentElement.animate({
+        clipPath: [0, radius].map(r => `circle(${r}px at ${x}px ${y}px)`)
+      }, { duration: 560, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
+    }, () => { /* A second click can skip the previous transition. */ });
   });
   sync();
 })();
@@ -166,4 +183,95 @@
     });
   });
   viewer.addEventListener('click', () => viewer.close());
+})();
+
+(() => {
+  const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999';
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const points = [];
+  const lifetime = 310;
+  let frame = 0;
+
+  function clear() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    points.length = 0;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function resize() {
+    clear();
+    const scale = Math.min(devicePixelRatio, 2);
+    canvas.width = canvas.clientWidth * scale;
+    canvas.height = canvas.clientHeight * scale;
+    ctx.scale(scale, scale);
+    ctx.lineCap = 'round';
+  }
+
+  function draw() {
+    const now = performance.now();
+    while (points.length && now - points[0].time >= lifetime) points.shift();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = document.documentElement.dataset.theme === 'dark' ? '#86ddcd' : '#006d63';
+    if (points.length > 1) {
+      let x = points[0].x, y = points[0].y;
+      for (let i = 1; i < points.length; i++) {
+        const point = points[i];
+        const next = points[i + 1] || point;
+        const strength = 1 - (now - point.time) / lifetime;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        x = (point.x + next.x) / 2;
+        y = (point.y + next.y) / 2;
+        ctx.quadraticCurveTo(point.x, point.y, x, y);
+        ctx.lineWidth = 4.5 * strength;
+        ctx.globalAlpha = 0.85 * strength;
+        ctx.stroke();
+      }
+    }
+    frame = points.length ? requestAnimationFrame(draw) : 0;
+  }
+
+  function move(event) {
+    if (event.pointerType !== 'mouse') return;
+    // Both arrow SVGs place the rear notch 10px right and 12px below the hotspot.
+    points.push({ x: event.clientX + 10, y: event.clientY + 12, time: performance.now() });
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  function configure() {
+    if (enabled.matches) {
+      document.body.append(canvas);
+      resize();
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', move);
+    } else {
+      clear();
+      canvas.remove();
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', move);
+    }
+  }
+
+  window.addEventListener('blur', clear);
+  document.documentElement.addEventListener('pointerleave', clear);
+  enabled.addEventListener('change', configure);
+  configure();
+})();
+
+(() => {
+  const bar = document.querySelector('#progress');
+  if (!bar) return;
+  function updateProgress(){
+    const range = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = 'scaleX('+(range > 0 ? Math.min(1,Math.max(0,scrollY/range)) : 0)+')';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  new ResizeObserver(updateProgress).observe(document.body);
+  updateProgress();
 })();
